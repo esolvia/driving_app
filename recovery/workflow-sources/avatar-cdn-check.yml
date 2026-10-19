@@ -1,0 +1,468 @@
+name: Avatar CDN Reachability Check
+
+# Runs nightly to catch HeyGen CDN rotations before users see blank/grey faces.
+# Also fires on every push/PR that touches the avatar catalog or the test itself
+# so a bad URL can never be merged accidentally.
+
+on:
+  schedule:
+    # 03:00 UTC every day
+    - cron: '0 3 * * *'
+  push:
+    paths:
+      - 'artifacts/road-rage-mobile/lib/avatars.ts'
+      - 'artifacts/road-rage-mobile/tests/avatarThumbReachability.test.ts'
+  pull_request:
+    paths:
+      - 'artifacts/road-rage-mobile/lib/avatars.ts'
+      - 'artifacts/road-rage-mobile/tests/avatarThumbReachability.test.ts'
+  # Allow manual runs from the Actions tab.
+  # Set force_notify=true to test the alert channels (Slack webhook AND SMTP
+  # email) without needing a real CDN failure.
+  workflow_dispatch:
+    inputs:
+      assignee_smoke_test:
+        description: 'Create and immediately close a test issue to verify CDN_ALERT_ASSIGNEE (requires a configured repo variable)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      force_notify:
+        description: 'Send test notifications (Slack + email) even if the CDN check passes (smoke-tests the webhook URL and SMTP secrets)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+jobs:
+  cdn-check:
+    name: HeyGen avatar thumbnail CDN check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '10'
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run avatar CDN reachability test
+        id: cdn-test
+        # continue-on-error so the issue-creation and Slack steps can still run
+        # on failure; a separate "Fail job" step re-raises the exit code at the end.
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pnpm --filter @workspace/road-rage-mobile exec \
+            tsx --test \
+            tests/avatarThumbReachability.test.ts 2>&1 | tee /tmp/cdn-test-output.txt
+        env:
+          # Ensure the test is never accidentally silenced in CI
+          SKIP_NETWORK_TESTS: '0'
+
+      - name: Open GitHub issue on CDN failure
+        # Only on scheduled/manual runs — not on push/PR where a human is already present.
+        if: >-
+          steps.cdn-test.outcome == 'failure' &&
+          (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/github-script@v7
+        env:
+          # Repo variable: Settings → Secrets and variables → Actions → Variables
+          # Set CDN_ALERT_ASSIGNEE to a comma-separated list of GitHub usernames.
+          CDN_ALERT_ASSIGNEE: ${{ vars.CDN_ALERT_ASSIGNEE }}
+        with:
+          script: |
+            const fs = require('fs');
+            const LABEL      = 'cdn-outage';
+            const TITLE_PREFIX = '\u{1F534} Avatar CDN URLs unreachable';
+
+            // ── Read captured test output ──────────────────────────────────────
+            let testOutput = '(test output not captured)';
+            try {
+              testOutput = fs.readFileSync('/tmp/cdn-test-output.txt', 'utf8');
+            } catch (_) {}
+
+            // ── Ensure the label exists ────────────────────────────────────────
+            try {
+              await github.rest.issues.getLabel({
+                owner: context.repo.owner,
+                repo:  context.repo.repo,
+                name:  LABEL,
+              });
+            } catch {
+              await github.rest.issues.createLabel({
+                owner:       context.repo.owner,
+                repo:        context.repo.repo,
+                name:        LABEL,
+                color:       'd93f0b',
+                description: 'One or more avatar CDN thumbnail URLs are unreachable',
+              });
+            }
+
+            // ── Deduplicate — search for an open issue with our label ──────────
+            //
+            // Uses the search API instead of issues.listForRepo so that all open
+            // cdn-outage issues are considered in a single call.  listForRepo with
+            // per_page: 25 would silently miss any open issue beyond the first 25
+            // results (e.g. after many re-open/close cycles), causing a duplicate
+            // to be opened instead of a comment added to the existing one.
+            const { data: searchResult } = await github.rest.search.issuesAndPullRequests({
+              q:        `repo:${context.repo.owner}/${context.repo.repo} label:${LABEL} state:open`,
+              per_page: 100,
+            });
+
+            const existing = searchResult.items.find(i => i.title.startsWith(TITLE_PREFIX));
+
+            const today  = new Date().toISOString().slice(0, 10);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+
+            // ── Resolve assignees from repo variable (CDN_ALERT_ASSIGNEE) ────────
+            // Set this variable in Settings → Secrets and variables → Actions →
+            // Variables as a comma-separated list of GitHub usernames, e.g.
+            // "octocat" or "octocat,monalisa".  Leave unset to create the issue
+            // with no assignee.
+            const assigneeVar = process.env.CDN_ALERT_ASSIGNEE || '';
+            const assignees = assigneeVar
+              .split(',')
+              .map(s => s.trim())
+              .filter(Boolean);
+
+            if (existing) {
+              // Add a dated comment so the history shows each failing night.
+              console.log(`Existing open issue #${existing.number} found — adding comment instead of new issue.`);
+              await github.rest.issues.createComment({
+                owner:        context.repo.owner,
+                repo:         context.repo.repo,
+                issue_number: existing.number,
+                body: [
+                  `CDN check failed again on **${today}**.`,
+                  `Run: [${context.runId}](${runUrl})`,
+                ].join('\n'),
+              });
+              // Legacy issues may predate assignment or have been created while
+              // the repo variable was unset. Pick up the current on-call owner
+              // without overwriting an issue that is already assigned.
+              if (!existing.assignees?.length && assignees.length) {
+                await github.rest.issues.update({
+                  owner:        context.repo.owner,
+                  repo:         context.repo.repo,
+                  issue_number: existing.number,
+                  assignees,
+                });
+                console.log(`Assigned existing issue #${existing.number} to ${assignees.join(', ')}.`);
+              }
+              return;
+            }
+
+            // ── Create a new issue ─────────────────────────────────────────────
+            const MAX_OUTPUT = 3800; // leave room for surrounding markdown
+            const truncated  = testOutput.length > MAX_OUTPUT
+              ? testOutput.slice(0, MAX_OUTPUT) + '\n…(truncated)'
+              : testOutput;
+
+            const body = [
+              '## \u{1F534} Avatar CDN thumbnail URLs unreachable',
+              '',
+              `The nightly CDN reachability check **failed on ${today}**.`,
+              `One or more \`thumb\` URLs in \`AVATAR_CHARACTERS\` (`
+                + '`artifacts/road-rage-mobile/lib/avatars.ts`'
+                + `) returned a non-2xx response.  Until fixed, users will see a grey initial instead of the avatar face.`,
+              '',
+              '### How to fix',
+              '1. Open the [failing Actions run](' + runUrl + ') and read the test output for the exact broken URL(s).',
+              '2. Find the matching entry in `AVATAR_CHARACTERS` in `artifacts/road-rage-mobile/lib/avatars.ts`.',
+              '3. Update `thumb` to a working URL (check the HeyGen dashboard or CDN for the new path).',
+              '4. Push the fix — the next passing nightly run will close this issue automatically.',
+              '',
+              '### Test output',
+              '```',
+              truncated,
+              '```',
+              '',
+              '---',
+              '_Auto-opened by the `avatar-cdn-check` workflow. Closes automatically when all URLs pass._',
+            ].join('\n');
+
+            const { data: created } = await github.rest.issues.create({
+              owner:     context.repo.owner,
+              repo:      context.repo.repo,
+              title:     `${TITLE_PREFIX} — ${today}`,
+              body,
+              labels:    [LABEL],
+              ...(assignees.length ? { assignees } : {}),
+            });
+
+            console.log(`Opened issue #${created.number}: ${created.html_url}`);
+
+      - name: Verify CDN issue assignee configuration
+        # This opt-in dispatch makes the variable check observable without
+        # requiring a real CDN outage. It immediately closes its test issue.
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.event.inputs.assignee_smoke_test == 'true'
+        uses: actions/github-script@v7
+        env:
+          CDN_ALERT_ASSIGNEE: ${{ vars.CDN_ALERT_ASSIGNEE }}
+        with:
+          script: |
+            const assignees = (process.env.CDN_ALERT_ASSIGNEE || '')
+              .split(',')
+              .map(username => username.trim())
+              .filter(Boolean);
+
+            if (!assignees.length) {
+              core.setFailed(
+                'CDN_ALERT_ASSIGNEE is unset. Add one or more comma-separated GitHub usernames in ' +
+                'Settings → Secrets and variables → Actions → Variables, then run this smoke test again.'
+              );
+              return;
+            }
+
+            const today = new Date().toISOString().slice(0, 10);
+            const title = `CDN alert assignee smoke test — ${today}`;
+            const { data: created } = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body: [
+                'This issue was created by the `avatar-cdn-check` workflow to verify `CDN_ALERT_ASSIGNEE`.',
+                'It is automatically closed by the same workflow run.',
+              ].join('\n'),
+              assignees,
+            });
+
+            try {
+              // Fetch after creation so the verification checks GitHub's stored
+              // assignee list, not merely the request payload.
+              const { data: issue } = await github.rest.issues.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: created.number,
+              });
+              const assigned = (issue.assignees || []).map(user => user.login.toLowerCase());
+              const missing = assignees.filter(username => !assigned.includes(username.toLowerCase()));
+
+              if (missing.length) {
+                core.setFailed(
+                  `Smoke-test issue #${created.number} is missing expected assignee(s): ${missing.join(', ')}. ` +
+                  `GitHub recorded: ${assigned.join(', ') || '(none)'}.`
+                );
+                return;
+              }
+
+              console.log(
+                `Verified CDN_ALERT_ASSIGNEE on issue #${created.number}: ${assigned.join(', ')}`
+              );
+            } finally {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: created.number,
+                state: 'closed',
+                state_reason: 'not_planned',
+              });
+              console.log(`Closed smoke-test issue #${created.number}`);
+            }
+
+      - name: Close CDN issue on success
+        # Auto-close any open cdn-outage issue when the check passes again.
+        if: >-
+          steps.cdn-test.outcome == 'success' &&
+          (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { runCdnCloseScript } = require('./.github/scripts/cdn-close.cjs');
+            await runCdnCloseScript({ github, context });
+
+      - name: Annotate failure in Actions log
+        if: steps.cdn-test.outcome == 'failure'
+        run: |
+          echo "::error title=HeyGen CDN URL broken::One or more avatar thumbnail URLs returned a non-2xx response."
+          echo "::error::Open the Actions run log above for the exact URL(s) and update AVATAR_CHARACTERS[].thumb in artifacts/road-rage-mobile/lib/avatars.ts."
+          echo ""
+          echo "Users will see a grey initial in place of the avatar face until the URL is fixed."
+
+      - name: Notify Slack on failure
+        # Also fires when force_notify=true so the webhook can be smoke-tested
+        # without needing a real CDN failure.  curl -fsS already exits non-zero
+        # on HTTP errors (exit 22 for HTTP ≥ 400), so a misconfigured webhook
+        # URL will fail this step visibly rather than silently.
+        if: >-
+          env.SLACK_WEBHOOK_URL != '' &&
+          (steps.cdn-test.outcome == 'failure' ||
+           github.event.inputs.force_notify == 'true')
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          # Pass all GitHub context values as plain env vars so jq can inject
+          # them safely — never interpolate ${{ }} expressions inside a shell
+          # string literal where they could break quoting.
+          GH_REPOSITORY:    ${{ github.repository }}
+          GH_REF_NAME:      ${{ github.ref_name }}
+          GH_EVENT_NAME:    ${{ github.event_name }}
+          GH_RUN_URL:       ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_FORCE_NOTIFY:  ${{ github.event.inputs.force_notify }}
+        run: |
+          # Determine whether this is a real failure or a forced smoke test so
+          # the payload can label itself clearly.
+          if [ "$GH_FORCE_NOTIFY" = "true" ]; then
+            HEADER_TEXT=":white_check_mark: Avatar CDN webhook smoke test"
+            BODY_TEXT="This is a *test notification* triggered manually via \`force_notify=true\`.\nThe CDN check itself passed — this message only confirms the Slack webhook is reachable."
+            FALLBACK_TEXT=":white_check_mark: *Avatar CDN webhook smoke test* (CDN OK — webhook reachability check only)"
+          else
+            HEADER_TEXT=":rotating_light: Avatar CDN check failed"
+            BODY_TEXT="One or more HeyGen avatar thumbnail URLs returned a non-2xx response.\nUsers will see a grey placeholder instead of the character face until the URL is fixed."
+            FALLBACK_TEXT=":rotating_light: *Avatar CDN check failed*"
+          fi
+
+          # Build the JSON payload with jq so untrusted values are always
+          # treated as data, never as shell or JSON syntax.
+          PAYLOAD=$(jq -n \
+            --arg repo      "$GH_REPOSITORY" \
+            --arg ref       "$GH_REF_NAME" \
+            --arg event     "$GH_EVENT_NAME" \
+            --arg run_url   "$GH_RUN_URL" \
+            --arg header    "$HEADER_TEXT" \
+            --arg body      "$BODY_TEXT" \
+            --arg fallback  "$FALLBACK_TEXT" \
+            '{
+              text: $fallback,
+              blocks: [
+                {
+                  type: "header",
+                  text: { type: "plain_text", text: $header, emoji: true }
+                },
+                {
+                  type: "section",
+                  text: { type: "mrkdwn", text: $body }
+                },
+                {
+                  type: "section",
+                  fields: [
+                    { type: "mrkdwn", text: ("*Repository:*\n`" + $repo  + "`") },
+                    { type: "mrkdwn", text: ("*Branch/ref:*\n`" + $ref   + "`") },
+                    { type: "mrkdwn", text: ("*Triggered by:*\n`" + $event + "`") },
+                    { type: "mrkdwn", text: ("*Workflow run:*\n<" + $run_url + "|View full log>") }
+                  ]
+                }
+              ]
+            }')
+
+          # curl -fsS: -f exits non-zero on HTTP >= 400 (exit 22), -s silences
+          # the progress meter, -S still prints errors.  A bad webhook URL or
+          # rejected payload will fail this step visibly — no silent swallowing.
+          curl -fsS -X POST "$SLACK_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD"
+
+      - name: Check email alert configuration
+        # Runs whenever the email channel would be needed (real failure or
+        # force_notify smoke test) and classifies the SMTP secrets:
+        #   - all 5 set      → complete=true, email step runs
+        #   - none set       → complete=false, ::notice (channel intentionally off)
+        #   - partially set  → complete=false, ::warning naming each missing
+        #                      secret — a half-configured channel is almost
+        #                      certainly a mistake and must never be silent.
+        id: mail-config
+        # always() overrides the implicit success() gate so email config is
+        # still checked even if an earlier step (issue creation, Slack) failed
+        # — the email channel must stay independent of the other channels.
+        if: >-
+          always() &&
+          (steps.cdn-test.outcome == 'failure' ||
+           github.event.inputs.force_notify == 'true')
+        env:
+          SMTP_SERVER:   ${{ secrets.SMTP_SERVER }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO:       ${{ secrets.MAIL_TO }}
+          MAIL_FROM:     ${{ secrets.MAIL_FROM }}
+        run: |
+          missing=""
+          [ -z "$SMTP_SERVER" ]   && missing="$missing SMTP_SERVER"
+          [ -z "$SMTP_USERNAME" ] && missing="$missing SMTP_USERNAME"
+          [ -z "$SMTP_PASSWORD" ] && missing="$missing SMTP_PASSWORD"
+          [ -z "$MAIL_TO" ]       && missing="$missing MAIL_TO"
+          [ -z "$MAIL_FROM" ]     && missing="$missing MAIL_FROM"
+
+          if [ -z "$missing" ]; then
+            echo "All 5 SMTP secrets are set — email alert channel is active."
+            echo "complete=true" >> "$GITHUB_OUTPUT"
+          elif [ "$missing" = " SMTP_SERVER SMTP_USERNAME SMTP_PASSWORD MAIL_TO MAIL_FROM" ]; then
+            echo "::notice title=Email alerts not configured::No SMTP secrets are set — the email fallback channel is disabled. Set SMTP_SERVER, SMTP_USERNAME, SMTP_PASSWORD, MAIL_TO and MAIL_FROM as Actions secrets to enable it."
+            echo "complete=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Email alerts misconfigured::SMTP configuration is INCOMPLETE — missing:${missing}. The email alert step will be SKIPPED. Either set the missing secret(s) or remove the others; a half-configured channel silently drops alerts."
+            echo "complete=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notify email on failure
+        # Fires when the CDN test fails (or force_notify=true for a smoke test)
+        # AND all 5 SMTP secrets are present — the mail-config step above warns
+        # loudly if the configuration is only partially set.
+        # If the SMTP send itself fails (bad host/credentials), this step fails
+        # visibly; it is never allowed to succeed without sending.
+        # always() overrides the implicit success() gate: without it, a failed
+        # Slack/issue step would silently skip the email send too, defeating
+        # the point of an independent fallback channel.
+        if: >-
+          always() &&
+          steps.mail-config.outputs.complete == 'true' &&
+          (steps.cdn-test.outcome == 'failure' ||
+           github.event.inputs.force_notify == 'true')
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          # Port 587 uses STARTTLS: the connection begins in plaintext and is
+          # upgraded. `secure: true` forces TLS-on-connect (implicit TLS, port
+          # 465 semantics) which HANGS/FAILS against a 587 endpoint — so it
+          # must stay false here; the action still upgrades via STARTTLS.
+          server_port: 587
+          secure: false
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "${{ github.event.inputs.force_notify == 'true' && steps.cdn-test.outcome != 'failure' && '✅ Avatar CDN email alert smoke test' || '🔴 Avatar CDN check failed' }} — ${{ github.repository }}"
+          to: ${{ secrets.MAIL_TO }}
+          from: ${{ secrets.MAIL_FROM }}
+          body: |
+            ${{ github.event.inputs.force_notify == 'true' && steps.cdn-test.outcome != 'failure'
+                && 'This is a TEST notification triggered manually via force_notify=true. The CDN check itself passed — receiving this email confirms the SMTP secrets are configured correctly.'
+                || 'The nightly avatar CDN reachability check FAILED.' }}
+
+            One or more HeyGen avatar thumbnail URLs in
+            artifacts/road-rage-mobile/lib/avatars.ts returned a non-2xx
+            response. Users will see a grey placeholder instead of the
+            character face until the broken thumb URL is updated.
+            (Ignore the paragraph above if this is a smoke test.)
+
+            Repository : ${{ github.repository }}
+            Branch/ref : ${{ github.ref_name }}
+            Triggered by: ${{ github.event_name }}
+            Actions run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Fix: open the Actions run linked above, find the failing URL(s)
+            in the test output, and update the matching `thumb` field in
+            AVATAR_CHARACTERS inside artifacts/road-rage-mobile/lib/avatars.ts.
+
+      - name: Fail job if CDN test failed
+        if: steps.cdn-test.outcome == 'failure'
+        run: exit 1

@@ -1,0 +1,28 @@
+kind = "video"
+previewPath = "/road-rage-video/"
+title = "Road Rage Signup Video"
+description = "Short animated signup video for Road Rage — Karen rages at you and begs you not to sign up."
+version = "1.0.0"
+id = "artifacts/road-rage-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/road-rage-video/" ]
+localPort = 18722
+
+[services.development]
+run = "pnpm --filter @workspace/road-rage-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/road-rage-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/road-rage-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18722"
+BASE_PATH = "/road-rage-video/"

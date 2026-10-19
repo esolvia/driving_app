@@ -1,0 +1,606 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: openai
+    description: OpenAI AI chat and voice operations for Road Rage
+  - name: maps
+    description: Google Maps proxy operations (Places search, Directions)
+  - name: avatar
+    description: LiveAvatar real-time avatar session operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /openai/rage/messages:
+    post:
+      operationId: sendRageMessage
+      tags: [openai]
+      summary: Send a text message to Road Rage and receive a streaming text response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RageMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+  /openai/rage/voice-messages:
+    post:
+      operationId: sendRageVoiceMessage
+      tags: [openai]
+      summary: Send audio to Road Rage and receive a streaming voice response
+      description: |
+        Speech-to-speech flow. Accepts base64-encoded audio input and streams back
+        transcript and audio events as SSE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RageVoiceMessageInput"
+      responses:
+        "200":
+          description: SSE stream of transcript and audio chunks
+          content:
+            text/event-stream: {}
+  /openai/rage/speak:
+    post:
+      operationId: speakRageLine
+      tags: [openai]
+      summary: Convert a Road Rage line of text into spoken audio
+      description: |
+        Text-to-speech for navigation events (turn instructions, wrong-turn rants,
+        destination roasts). Returns SSE stream of base64 audio chunks.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RageSpeakInput"
+      responses:
+        "200":
+          description: SSE stream of audio chunks
+          content:
+            text/event-stream: {}
+  /openai/rage/quips:
+    post:
+      operationId: generateRageQuip
+      tags: [openai]
+      summary: Generate a context-aware Road Rage quip for a navigation event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RageQuipInput"
+      responses:
+        "200":
+          description: Generated quip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RageQuip"
+  /openai/rage/rant:
+    post:
+      operationId: generateRageRant
+      tags: [openai]
+      summary: Driver vents, Rager goes nuclear on their behalf for ~60 seconds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RageRantInput"
+      responses:
+        "200":
+          description: SSE stream of rant text and audio
+  /maps/places:
+    post:
+      operationId: searchPlaces
+      tags: [maps]
+      summary: Search for places via Google Places API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceSearchInput"
+      responses:
+        "200":
+          description: Matching places
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceSearchResult"
+  /maps/directions:
+    post:
+      operationId: getDirections
+      tags: [maps]
+      summary: Get a driving route via Google Directions API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectionsInput"
+      responses:
+        "200":
+          description: Driving route with decoded geometry and steps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectionsResult"
+        "404":
+          description: No route found
+  /openai/rage/transcribe:
+    post:
+      operationId: transcribeAudio
+      tags: [rage]
+      summary: Transcribe a short audio clip to text (used for wake-word detection)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranscribeInput"
+      responses:
+        "200":
+          description: Transcript
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscribeResult"
+  /avatar/session:
+    post:
+      operationId: createAvatarSession
+      tags: [avatar]
+      summary: Create and start a LiveAvatar LITE session
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvatarSessionInput"
+      responses:
+        "200":
+          description: Session created; LiveKit credentials for video
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvatarSession"
+  /avatar/speak:
+    post:
+      operationId: speakAvatarLine
+      tags: [avatar]
+      summary: Make the live avatar speak a line (server runs TTS and streams to LiveAvatar)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvatarSpeakInput"
+      responses:
+        "200":
+          description: Line accepted and spoken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvatarSpeakResult"
+  /avatar/status:
+    post:
+      operationId: getAvatarStatus
+      tags: [avatar]
+      summary: Check whether a LiveAvatar session is still alive on the server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvatarStatusInput"
+      responses:
+        "200":
+          description: Session liveness
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvatarStatus"
+  /avatar/stop:
+    post:
+      operationId: stopAvatarSession
+      tags: [avatar]
+      summary: Stop a LiveAvatar session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvatarStopInput"
+      responses:
+        "200":
+          description: Session stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvatarSpeakResult"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    RageMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+          maxLength: 2000
+          description: The user's message text
+        rageLevel:
+          type: integer
+          minimum: 1
+          maximum: 3
+          description: "Vulgarity level: 1 mild, 2 heavy, 3 fully unhinged"
+        context:
+          type: string
+          description: Optional current navigation context (route, destination, recent events)
+        history:
+          type: array
+          description: Prior conversation turns, oldest first
+          items:
+            $ref: "#/components/schemas/RageTurn"
+        characterHint:
+          type: string
+          description: >
+            Client-cached companion character type (e.g. reverend, zen, kid).
+            Used only as a persona fallback when the server cannot load the
+            user's companion profile — prevents silently reverting to Karen.
+      required:
+        - content
+        - rageLevel
+    RageVoiceMessageInput:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+        rageLevel:
+          type: integer
+          minimum: 1
+          maximum: 3
+        context:
+          type: string
+          description: Optional current navigation context
+        history:
+          type: array
+          description: Prior conversation turns, oldest first
+          items:
+            $ref: "#/components/schemas/RageTurn"
+        characterHint:
+          type: string
+          description: >
+            Client-cached companion character type — persona fallback when the
+            profile cannot be loaded server-side.
+      required:
+        - audio
+        - rageLevel
+    RageSpeakInput:
+      type: object
+      properties:
+        text:
+          type: string
+          description: The exact line to speak
+        characterHint:
+          type: string
+          description: >
+            Client-cached companion character type — used to pick the right
+            character voice when the profile cannot be loaded server-side.
+      required:
+        - text
+    RageQuipInput:
+      type: object
+      properties:
+        event:
+          type: string
+          description: >
+            Navigation event type, e.g. route_found, wrong_turn, reroute,
+            destination_fastfood, destination_generic, arrival, geolocation_denied,
+            no_route_found, idle, greeting
+        rageLevel:
+          type: integer
+          minimum: 1
+          maximum: 3
+        context:
+          type: string
+          description: Details about the event (destination name, street, distance, etc.)
+        badDayMode:
+          type: boolean
+          description: When true, Rager flips to over-the-top kiss-ass mode instead of insulting the driver
+        grudgeLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: Rager grudge level 0–5 derived from trip history; higher = meaner insults
+        moodTone:
+          type: string
+          description: Today's mood tone adjective (e.g. 'bitter', 'manic', 'sarcastic') that subtly flavors Rager's delivery
+        characterHint:
+          type: string
+          description: >
+            Client-cached companion character type — persona fallback when the
+            profile cannot be loaded server-side.
+      required:
+        - event
+        - rageLevel
+    RageQuip:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+    RageRantInput:
+      type: object
+      properties:
+        transcript:
+          type: string
+          description: What the driver said happened — their vent
+        rageLevel:
+          type: integer
+          minimum: 1
+          maximum: 3
+        driverName:
+          type: string
+          description: Driver's first name so Rager can use it
+        badDayMode:
+          type: boolean
+          description: When true, non-Karen companions defend the driver protectively in character instead of going nuclear
+        characterHint:
+          type: string
+          description: >
+            Client-cached companion character type — persona fallback when the
+            profile cannot be loaded server-side.
+      required:
+        - transcript
+        - rageLevel
+    PlaceSearchInput:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Free-text search, e.g. "mcdonalds near me"
+        lat:
+          type: number
+          description: Optional bias latitude
+        lon:
+          type: number
+          description: Optional bias longitude
+      required:
+        - query
+    Place:
+      type: object
+      properties:
+        displayName:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+        lon:
+          type: number
+        types:
+          type: array
+          items:
+            type: string
+      required:
+        - displayName
+        - address
+        - lat
+        - lon
+        - types
+    PlaceSearchResult:
+      type: object
+      properties:
+        places:
+          type: array
+          items:
+            $ref: "#/components/schemas/Place"
+      required:
+        - places
+    DirectionsInput:
+      type: object
+      properties:
+        fromLat:
+          type: number
+        fromLon:
+          type: number
+        toLat:
+          type: number
+        toLon:
+          type: number
+        waypoints:
+          type: array
+          maxItems: 5
+          description: >-
+            Optional intermediate stops the route passes through, in order.
+            Up to 5 stops. Google Routes alternatives are suppressed when
+            waypoints are present (incompatible with intermediates).
+          items:
+            type: object
+            properties:
+              lat:
+                type: number
+              lon:
+                type: number
+            required:
+              - lat
+              - lon
+      required:
+        - fromLat
+        - fromLon
+        - toLat
+        - toLon
+    RouteStep:
+      type: object
+      properties:
+        instruction:
+          type: string
+          description: Plain-text maneuver instruction
+        distanceMeters:
+          type: number
+        lat:
+          type: number
+        lon:
+          type: number
+        maneuver:
+          type: string
+          description: Google maneuver id (turn-left, merge, etc.), empty if none
+      required:
+        - instruction
+        - distanceMeters
+        - lat
+        - lon
+        - maneuver
+    DirectionsResult:
+      type: object
+      properties:
+        coords:
+          type: array
+          description: Decoded route polyline as [lat, lon] pairs
+          items:
+            type: array
+            items:
+              type: number
+        distanceMeters:
+          type: number
+        durationSeconds:
+          type: number
+        durationInTrafficSeconds:
+          type: number
+        summary:
+          type: string
+          description: Route summary, e.g. major road names
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteStep"
+      required:
+        - coords
+        - distanceMeters
+        - durationSeconds
+        - summary
+        - steps
+    TranscribeInput:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio clip
+      required:
+        - audio
+    TranscribeResult:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+    AvatarSessionInput:
+      type: object
+      properties:
+        sandbox:
+          type: boolean
+          description: Use LiveAvatar sandbox mode (free, ~1 minute sessions)
+        avatarId:
+          type: string
+          format: uuid
+          description: LiveAvatar public avatar id to use for this session (defaults to the server's default character)
+    AvatarSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        livekitUrl:
+          type: string
+        livekitToken:
+          type: string
+      required:
+        - sessionId
+        - livekitUrl
+        - livekitToken
+    AvatarSpeakInput:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        text:
+          type: string
+        voice:
+          type: string
+          description: OpenAI voice id used for TTS
+      required:
+        - sessionId
+        - text
+    AvatarStatusInput:
+      type: object
+      properties:
+        sessionId:
+          type: string
+      required:
+        - sessionId
+    AvatarStatus:
+      type: object
+      properties:
+        alive:
+          type: boolean
+      required:
+        - alive
+    AvatarStopInput:
+      type: object
+      properties:
+        sessionId:
+          type: string
+      required:
+        - sessionId
+    AvatarSpeakResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+        - ok
+    RageTurn:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+      required:
+        - role
+        - content

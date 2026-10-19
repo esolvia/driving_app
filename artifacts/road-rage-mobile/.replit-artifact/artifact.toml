@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/road-rage-mobile/"
+title = "Road Rage Mobile"
+description = "Native mobile companion for Road Rage — the rated-M driving directions app with a foul-mouthed navigator. Real GPS turn-by-turn navigation on the phone, off-route detection with abusive rerouting rants, voice chat with the navigator, and 3 selectable vulgarity levels, all backed by the shared API server."
+version = "1.0.0"
+id = "artifacts/road-rage-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/road-rage-mobile/" ]
+localPort = 23041
+
+[services.development]
+run = "pnpm --filter @workspace/road-rage-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/road-rage-mobile", "run", "build" ]
+run = [ "node", "artifacts/road-rage-mobile/server/serve.js" ]
+
+[services.env]
+PORT = "23041"
+BASE_PATH = "/road-rage-mobile/"

@@ -1,0 +1,28 @@
+kind = "video"
+previewPath = "/dashcam-clip-video/"
+title = "Dash-Cam Kids Laughing Clip"
+description = "A short viral-style animated video clip for Shotgun Navigator: a realistic driver talks to his dash-mounted phone (shot mostly from behind his head), with cuts to kids in the back seat cracking up when the mischief-kid co-pilot character delivers a funny quip. Designed as shareable short-form marketing content."
+version = "1.0.0"
+id = "artifacts/dashcam-clip-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/dashcam-clip-video/" ]
+localPort = 18277
+
+[services.development]
+run = "pnpm --filter @workspace/dashcam-clip-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dashcam-clip-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dashcam-clip-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18277"
+BASE_PATH = "/dashcam-clip-video/"

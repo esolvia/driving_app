@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/app/"
+title = "Driving Directions"
+description = "A driving directions web app where the user enters a start point and destination, sees the route drawn on an interactive OpenStreetMap map, and gets turn-by-turn driving directions with distance and time estimates."
+version = "1.0.0"
+id = "artifacts/driving-directions"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/app/" ]
+localPort = 18867
+
+[services.development]
+run = "pnpm --filter @workspace/driving-directions run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/driving-directions", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/driving-directions/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18867"
+BASE_PATH = "/app/"

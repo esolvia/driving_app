@@ -1,0 +1,28 @@
+kind = "video"
+previewPath = "/karen-quip-video/"
+title = "Karen Roasts the Driver Clip"
+description = "A comedy-first viral clip for Shotgun Navigator: dash-cam style shot of a driver mid-trip while his phone-mounted navigator 'Karen' delivers a long, hilarious sarcastic quip out loud; the driver cracks up. The phone visibly shows real navigation (map, route line, turn instruction, ETA). Not an ad — pure comedy skit."
+version = "1.0.0"
+id = "artifacts/karen-quip-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/karen-quip-video/" ]
+localPort = 25407
+
+[services.development]
+run = "pnpm --filter @workspace/karen-quip-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/karen-quip-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/karen-quip-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25407"
+BASE_PATH = "/karen-quip-video/"

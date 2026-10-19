@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Shotgun Navigator Website"
+description = "A polished marketing website for the Shotgun Navigator mobile app — an AI driving companion with personality characters (including kid-safe buddies like Blaze the Dragon). Showcases features, the character lineup, and links to download on the App Store and Google Play."
+version = "1.0.0"
+id = "artifacts/shotgun-site"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25313
+
+[services.development]
+run = "pnpm --filter @workspace/shotgun-site run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/shotgun-site", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/shotgun-site/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25313"
+BASE_PATH = "/"

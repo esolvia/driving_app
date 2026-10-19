@@ -1,0 +1,14 @@
+diff --git a/expo-module.config.json b/expo-module.config.json
+index 8c0f47dee5e856bf0186bb47db7ffa94ba675203..73ea353d08abcefa92c6b8eb6a2b2842fad6caaf 100644
+--- a/expo-module.config.json
++++ b/expo-module.config.json
+@@ -1,8 +1,5 @@
+ {
+-  "platforms": ["apple", "android"],
+-  "apple": {
+-    "modules": ["ClerkExpoModule", "ClerkAuthViewModule", "ClerkUserProfileViewModule", "ClerkUserButtonViewModule"]
+-  },
++  "platforms": ["android"],
+   "android": {
+     "modules": [
+       "expo.modules.clerk.ClerkExpoModule",

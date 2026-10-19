@@ -1,0 +1,100 @@
+[
+  {
+    "schema": "public",
+    "table": "conversations",
+    "rows": 0,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "hazards",
+    "rows": 0,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "messages",
+    "rows": 0,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_camera_reports",
+    "rows": 3,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_client_crashes",
+    "rows": 4,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_companion_memory",
+    "rows": 4,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_companion_profile",
+    "rows": 9,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_deleted_phone_tombstones",
+    "rows": 0,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_early_adopter_counter",
+    "rows": 1,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_enemies",
+    "rows": 0,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_founding_counter",
+    "rows": 1,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_insults",
+    "rows": 0,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_otp_rate_limit",
+    "rows": 1,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_phone_otp",
+    "rows": 12,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_pokes",
+    "rows": 0,
+    "redactedColumns": []
+  },
+  {
+    "schema": "public",
+    "table": "rr_users",
+    "rows": 9,
+    "redactedColumns": [
+      "push_token"
+    ]
+  }
+]

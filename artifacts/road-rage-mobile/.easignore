@@ -1,0 +1,64 @@
+# EAS build upload ignore file.
+# NOTE: when .easignore exists, EAS uses it INSTEAD of .gitignore,
+# so all .gitignore rules that matter must be repeated here.
+# Paths are relative to the repo root (the EAS archive root for this monorepo).
+
+# ---- standard ignores (mirrors .gitignore) ----
+node_modules/
+dist
+tmp
+out-tsc
+*.tsbuildinfo
+.expo/
+.expo-shared/
+web-build/
+coverage/
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.log
+.DS_Store
+*.pem
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.env
+.env*.local
+.vercel
+google-play-service-account.json
+
+# ---- repo-level files not needed for a mobile build ----
+.git/
+.local/
+.agents/
+.cache/
+attached_assets/
+screenshots/
+/*.mp4
+replit.md
+skills-lock.json
+
+# ---- sibling artifacts (not part of the mobile app) ----
+artifacts/api-server/
+artifacts/dashcam-clip-video/
+artifacts/driving-directions/
+artifacts/karen-quip-video/
+artifacts/mockup-sandbox/
+artifacts/road-rage-video/
+artifacts/shotgun-site/
+
+# ---- mobile app dev-only files ----
+artifacts/road-rage-mobile/tests/
+artifacts/road-rage-mobile/static-build/
+artifacts/road-rage-mobile/GOOGLE_PLAY_SETUP.md
+artifacts/road-rage-mobile/.replit-artifact/
+
+# ---- backup / unused image variants ----
+*.bak
+*.bak2
+artifacts/road-rage-mobile/assets/images/icon-new.png
+artifacts/road-rage-mobile/assets/images/splash-new.png
+artifacts/road-rage-mobile/assets/images/icon-foreground-new.png

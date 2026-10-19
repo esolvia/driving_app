@@ -1,0 +1,20 @@
+[
+  {
+    "id": "c2f064cc-9bd4-4c5c-bb1f-205a3fe685f7",
+    "platform": "ANDROID",
+    "version": "1.0.60",
+    "extension": "apk",
+    "distribution": "STORE",
+    "downloadStatus": "unavailable",
+    "reason": "Expo artifact download returned NoSuchKey; binary not included."
+  },
+  {
+    "id": "bb77d7c5-1818-42e2-9e2b-255042350caa",
+    "platform": "IOS",
+    "version": "1.0.60",
+    "extension": "ipa",
+    "distribution": "STORE",
+    "downloadStatus": "unavailable",
+    "reason": "Expo artifact download returned NoSuchKey; binary not included."
+  }
+]

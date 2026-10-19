@@ -1,0 +1,134 @@
+{
+  "expo": {
+    "name": "Shotgun Navigator",
+    "slug": "road-rage-mobile",
+    "version": "1.0.60",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "road-rage-mobile",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#0a0a0a"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.roadrage.navigator",
+      "deploymentTarget": "15.1",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Navigator from Hell needs your location to navigate and yell at you when you miss turns.",
+        "NSMicrophoneUsageDescription": "Navigator from Hell needs the microphone so you can argue with the navigator.",
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSSpeechRecognitionUsageDescription": "Shotgun Navigator uses speech recognition to spot the \"Hey Buddy\" wake phrase on your device.",
+        "UIBackgroundModes": [
+          "audio",
+          "location"
+        ],
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Shotgun Navigator needs background location so navigation keeps running when your phone is locked in your pocket."
+      },
+      "buildNumber": "39"
+    },
+    "android": {
+      "package": "com.roadrage.navigator",
+      "splash": {
+        "image": "./assets/images/splash.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#0a0a0a"
+      },
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon-foreground.png",
+        "backgroundColor": "#0e0e0e",
+        "monochromeImage": "./assets/images/icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "RECORD_AUDIO",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "[REDACTED]"
+        }
+      },
+      "versionCode": 39
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://replit.com/"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#9f1313",
+          "sounds": [],
+          "mode": "production"
+        }
+      ],
+      "./plugins/withAndroidPackaging",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Shotgun Navigator uses the camera for walking mode \u2014 hold your phone up and an arrow points you down the street."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Shotgun Navigator uses the microphone to hear \"Hey Buddy\" and your voice commands.",
+          "speechRecognitionPermission": "Shotgun Navigator uses speech recognition to spot the \"Hey Buddy\" wake phrase on your device."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Shotgun Navigator needs background location so navigation keeps running when your phone is locked in your pocket.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-pip",
+        {}
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "storePresence": {
+      "_comment": "App store listing copy. Lengths are intentional \u2014 do not truncate.",
+      "releaseNotes": "First release. Karen is ready. You are not.",
+      "_releaseNotesNote": "Apple What's New / Google Play Recent changes. Update this for every version bump before submitting a store update.",
+      "subtitle": "Your AI backseat driver",
+      "_subtitleNote": "Apple App Store subtitle \u2014 23 chars (30 max)",
+      "shortDescription": "The GPS that judges you. Real navigation, real attitude, zero sympathy.",
+      "_shortDescriptionNote": "Google Play short description \u2014 71 chars (80 max)",
+      "keywords": "navigation,GPS,funny,road rage,driving,commute,voice,AI,co-pilot,maps,comedy,navigator,Karen",
+      "_keywordsNote": "Apple App Store keywords \u2014 92 chars (100 max)",
+      "fullDescription": "Navigator from Hell is the navigation app for people who think their commute could use a little more personality \u2014 and a lot more suffering.\n\nMeet Karen. She's your AI co-pilot, and she has opinions. Strong ones. About that lane change. About your speed. About the fact that you've passed the same Dunkin' three times this week and still showed up late.\n\nShe'll get you there. She'll just make sure you know how she feels about it.\n\n\u2501\u2501\u2501 NAVIGATION THAT TALKS BACK \u2501\u2501\u2501\nReal turn-by-turn directions, live rerouting when you inevitably miss the exit, and a running commentary that doesn't let a single wrong move slide. Karen notices everything. Especially the things you hoped she wouldn't.\n\n\u2501\u2501\u2501 CHOOSE YOUR TORMENTOR \u2501\u2501\u2501\nKaren's the default, but she's not the only one with opinions. Pick your AI companion from a cast of characters, each with their own flavor of judgment. Can't decide? Hit Random. Feels about right.\n\n\u2501\u2501\u2501 SAY 'HEY RAGER' \u2501\u2501\u2501\nEyes on the road, hands on the wheel \u2014 just say 'Hey Rager' to wake Karen up. Ask for an ETA, request a reroute, or just vent into the void. She's listening. She will respond. You may not like it.\n\n\u2501\u2501\u2501 THE RAGE-O-METER \u2501\u2501\u2501\nYour rage builds in real time: missed turns, traffic, that one merge that took twelve years off your life. Watch the meter climb. Dread the milestones. Try to stay below Level 4. You probably won't.\n\n\u2501\u2501\u2501 TRIP REPORT CARDS \u2501\u2501\u2501\nWhen you arrive, Karen grades the drive. Speed compliance. Lane discipline. General behavior. Number of reroutes. Whether you had a Bad Day (she'll know). The report is honest. You may not be ready for it.\n\n\u2501\u2501\u2501 RAGER REMEMBERS \u2501\u2501\u2501\nLog the plate of the guy who cut you off. Karen keeps the list. Enemies are forever. If you cross paths again on a future drive, she'll mention it. Loudly. He had it coming.\n\n\u2501\u2501\u2501 BAD DAY MODE \u2501\u2501\u2501\nWhen the world is genuinely against you, activate Bad Day Mode. Karen eases up on the commentary, the scoring accounts for circumstance, and the Rage-O-Meter forgives a little more. A little.\n\n\u2501\u2501\u2501 HAZARD WARNINGS \u2501\u2501\u2501\nJerk cluster on the highway? Speed trap ahead? Hazard coming up? Karen tells you before you get there, with the appropriate amount of dread.\n\n\u2501\u2501\u2501 ETA SHARING \u2501\u2501\u2501\nSend your arrival time to anyone who's waiting. With or without the Trip Report Card. We recommend with.\n\n\u2501\u2501\u2501 SAVED PLACES \u2501\u2501\u2501\nHome, work, that diner, your enemies' addresses. Save them. Karen knows where you're going. She was going to say something about it anyway.\n\n---\n\nNavigator from Hell provides real navigation \u2014 real routes, real rerouting, real turn-by-turn \u2014 wrapped in an AI personality that does not care about your feelings, but does care that you use your turn signal.\n\nRequires location access. Microphone optional, personality mandatory."
+    },
+    "extra": {
+      "router": {
+        "origin": "https://replit.com/"
+      },
+      "eas": {
+        "projectId": "2fd2cfb3-7a4d-44ff-9e29-b029e98f77f9"
+      }
+    },
+    "owner": "johncburt"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": ".tsbuildinfo",
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["node"],
+    "noImplicitReturns": false
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../lib/integrations-openai-ai-server"
+    },
+    {
+      "path": "../../lib/db"
+    },
+    {
+      "path": "../../lib/api-zod"
+    },
+    {
+      "path": "../../lib/smoke-probes"
+    },
+    {
+      "path": "../../lib/cultural-voices"
+    },
+    {
+      "path": "../../lib/profile-validation"
+    }
+  ]
+}

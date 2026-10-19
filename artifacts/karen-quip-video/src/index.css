@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@layer base {
+  :root {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+}
+
+.map-bg {
+  background-color: #1c1c1f;
+  background-image: 
+    linear-gradient(#25252b 2px, transparent 2px),
+    linear-gradient(90deg, #25252b 2px, transparent 2px),
+    linear-gradient(#25252b 1px, transparent 1px),
+    linear-gradient(90deg, #25252b 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -2px -2px, -2px -2px, -1px -1px, -1px -1px;
+}
+
+.route-line {
+  position: absolute;
+  width: 14px;
+  background-color: #3b82f6;
+  left: 50%;
+  bottom: 0;
+  height: 60%;
+  transform: translateX(-50%);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+}
+
+.route-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(to bottom, transparent, rgba(59,130,246,1) 100%);
+}
+
+.glow-text {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes karaoke-fill {
+  from { color: rgba(255, 255, 255, 0.3); }
+  to { color: rgba(255, 255, 255, 1); text-shadow: 0 0 12px rgba(255,255,255,0.8); }
+}
+
+.word-karaoke {
+  color: rgba(255, 255, 255, 0.3);
+  display: inline-block;
+  margin-right: 0.25em;
+  white-space: pre-wrap;
+}
+
+.word-karaoke.filled {
+  color: rgba(255, 255, 255, 1);
+  text-shadow: 0 0 12px rgba(255,255,255,0.6);
+  transition: color 0.1s ease-out, text-shadow 0.1s ease-out;
+}

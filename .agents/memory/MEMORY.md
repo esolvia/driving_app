@@ -1,0 +1,76 @@
+- [Orval zod codegen import fix](orval-zod-v4.md) — generated api-zod uses z.int() (zod v4 API); codegen script seds imports to 'zod/v4'. Don't remove that sed.
+- [Expo native-only modules](expo-native-only-modules.md) — react-native-maps kills the web bundle; platform-split with a .web.tsx stub instead of importing it in shared screens.
+- [Avatar removed](avatar-removed.md) — HeyGen/LiveAvatar stripped entirely; server TTS is the only voice channel.
+- [Murf Falcon 2 TTS](murf-tts.md) — single provider, raw PCM16 mono 24kHz, per-character en-US quartets; non-English swaps to locale-prefixed native voices (e.g. es-MX-carlos) at the provider layer; no fallback provider.
+- [API server zod import](api-server-zod.md) — api-server uses esbuild bundling; cannot import 'zod' or 'zod/v4' directly in route files. Use manual validation or import from @workspace/api-zod instead.
+- [App rename](app-rename.md) — renamed to "Shotgun Navigator"; bundle ID/slug unchanged; internal feature names (Road Rage tab, rageApi) kept as-is.
+- [Road Rage roadmap complete](road-rage-roadmap.md) — all #37–#49 features shipped: premium nav UI, saved places, multi-routes, speed limit+shame, lane guidance, ETA share, hazards+jerk report, Rage-O-Meter, Trip Report Card, Rager Remembers, daily mood, easter egg.
+- [Clerk auth + enemies list](clerk-enemies-auth.md) — Clerk email/password only (no phone sign-in); phone OTP is custom server-side; enemies/insults use pg + api-server auth middleware.
+- [Google Maps keys](maps-api-fallbacks.md) — old GOOGLE_MAPS_API_KEY dead (billing closed); new GOOGLE_API_KEY works. Places/venue-details are Google-only per user request (Photon+Foursquare removed); no key → explicit 502.
+- [Web map Leaflet impl](web-map-leaflet.md) — AppMap.web.tsx now uses Leaflet (installed in road-rage-mobile workspace); needs leaflet CSS from unpkg CDN injected at runtime; Marker/Polyline use LeafletContext.
+- [stopDrive stale closure](stopdrive-stale-closure.md) — stopDrive useCallback only lists [deactivateBadDayMode] in deps; destination/route/rageLevel accessed via refs (destinationRef, routeRef, rageLevelRef) to avoid null at trip-end.
+- [Navigator basemap](navigator-basemap.md) — preserve the current light-blue daytime map; never revert to dark styling; POI tap routes need a staleness guard.
+- [Walking-mode UI](walking-mode-ui.md) — dotted blue route, mode-gated tabs; all driving-only UI/quips (traffic, tolls, cameras, tube) gated on travelMode==='driving'.
+- [OSRM walking limitation](osrm-walking-limitation.md) — OSRM public server is car-only; foot profile silently returns car routing. Server recalculates duration as distance/1.4 m/s for walking mode.
+- [Web geolocation fallback](web-geolocation-fallback.md) — Set NYC fallback origin immediately on web mount (not only in error callback) to prevent timing race when user picks destination before GPS resolves.
+- [Clerk Expo DEV LOGIN](clerk-expo-dev-login.md) — ticket strategy works: POST /api/dev/test-session returns { ticket }, then signIn.create({ strategy:'ticket', ticket }) + check signIn!.status (reactive object, not return value) + signIn.finalize(). attemptFirstFactor doesn't exist; email_code's 424242 doesn't resolve needs_client_trust.
+- [Karen neutral defaults](karen-neutral-defaults.md) — Karen demoted; all no-profile/unknown paths resolve to NEUTRAL_DEFAULTS ('buddy'), gate Karen on strict === 'karen' from a resolved profile.
+- [Kid-safe characters](kid-safe-characters.md) — kid/dragon/bad_kid companions; safety clamped at every layer; new speech paths must use characterFallback, never getFallbackQuip directly.
+- [Character integrity](character-integrity.md) — EVENT_PROMPTS are Karen-voiced; non-Karen personas depend on the CHARACTER INTEGRITY block; cultural voice keys must match the mobile union (new_york ≠ new_yorker).
+- [esbuild test alias bundling](esbuild-test-alias-bundling.md) — @/ alias anywhere in a test's import chain triggers esbuild bundle mode → react-native Flow syntax crash. Fix: use relative imports in test-reachable lib files; pure constants in files with zero @/ imports.
+- [Expo Launch static config](expo-launch-static-config.md) — never add app.config.js/ts; it breaks Expo Launch. Android maps key is baked into app.json; guard tests enforce this.
+- [Maps key preflight](maps-key-preflight.md) — Android maps key lives only in app.json; EAS secret deleted; check-maps-key.js gates android/production builds and passed on 2026-08-19.
+- [EAS build env](eas-build-env.md) — EXPO_PUBLIC_DOMAIN must be set in eas.json build env or installed builds call https://undefined/api; prod domain is drive-directions.replit.app.
+- [Vitest env hoisting](vitest-env-hoisting.md) — setting process.env at test top level runs after hoisted imports; modules that read env at import time need vi.hoisted.
+- [Companion permanent memory](companion-memory.md) — never-forget promise: unconditional YOUR MEMORY prompt block, dated check-ins, flush at every convo close (not just trip end), per-user merge lock.
+- [Companion voice cache](companion-voice-cache.md) — coupled cache fields go in ONE JSON snapshot key; unknown sex → neutral TTS register; fallbacks await hydration and hold the busy flag.
+- [node:test module mocking](node-module-mock-tests.md) — test real lib files with native imports via mock.module in a flagged child process; .mocked.ts + spawnSync wrapper pattern.
+- [Cross-artifact shared consts](cross-artifact-shared-consts.md) — server can't relative-import mobile files (tsc rootDir); share runtime consts via a `lib/` workspace package instead.
+- [Brittle source-pattern tests](source-pattern-tests.md) — mobile tests grep map.tsx/step7.tsx for exact identifiers and char windows; renames or code inserted at a callback head break them without behavior change.
+- [Video export single-video rule](video-export-single-video.md) — export renderer breaks on unmounting or opacity-stacked <video>s; use ONE never-unmounted element and swap src.
+- [RN Alert no-op on web](rn-web-dialogs.md) — use lib/dialogs.ts showAlert/showConfirm; also Leaflet popups are HTML, escape user text.
+- [EAS upload trimming](eas-upload-trim.md) — build with EAS_NO_VCS=1 + root .easignore or the 130MB .git dir gets uploaded; .easignore replaces .gitignore for the archive.
+- [OpenAPI spec drift](openapi-spec-drift.md) — generated api-zod had hand-edits missing from openapi.yaml; codegen deletes them. Diff generated output after every regen.
+- [Mobile API response contracts](mobile-api-response-contracts.md) — validate complete 2xx JSON contracts at runtime; mutation fallbacks also need user-visible failure feedback.
+- [characterHint fallback](character-hint-fallback.md) — rage endpoints accept client characterHint so profile-load failures don't silently revert to Karen; kid-safe clamped, karen hint ignored.
+- [Prod has no ffmpeg](prod-no-ffmpeg.md) — deployed api-server can't spawn ffmpeg (dev-only); pass audio containers straight to OpenAI transcription instead of converting.
+- [Silent startup rule](silent-startup.md) — companion must never speak automatically at app open; guard test enforces it. Voice replies must always carry characterHint; playback is globally serialized.
+- [Merge verification](merge-verification.md) — esbuild passing ≠ type-safe; run tsc --noEmit after task merges; rebuild scrambled files from the clean parent branch.
+- [Semantic merge corruption](semantic-merge-corruption.md) — merge driver scrambles api-server routes/tests AND mobile tests (duplicated describes, undeclared vars, swapped payloads) — re-corrupts the same file after a fix and even mid-rebase; always re-verify post-merge.
+- [Root tsconfig references](root-tsconfig-references.md) — every new lib/* package must be added to root tsconfig.json references, or `tsc --build` skips its dist and api-server typecheck fails with TS6305.
+- [On-device wake word](on-device-wake.md) — expo-speech-recognition spots "Hey Buddy" locally; clip loop is fallback only; module must stay lazily required; new EAS build needed on device.
+- [Speech channel wedge](speech-channel-wedge.md) — every speech busy-flag path needs a bounded exit; one unfired native callback muted a whole drive. Wake pattern must be read live (getPattern), never frozen at session start.
+- [Idle jab background silence](idle-jab-bg.md) — setTimeout idle timer doesn't fire on locked screen; AppState active listener re-arms it; busy-skip retries in 30-60s not a full interval; companionFreqRef must only be read inside scheduleIdleJab (test guards this).
+- [Open-channel convo mode](convo-open-channel.md) — one wake phrase opens a multi-turn mic loop; end phrases/silence/cap/unmount close it; never regress to wake-phrase-per-sentence.
+- [Along-route nav math](along-route.md) — GPS nav distances measured along the polyline via lib/routeProgress.ts (ordered step mapping + continuity hint); crow-flies only as off-route fallback.
+- [Turn-callout tiers](callout-tiers.md) — GPS callouts use decideCalloutTier (one tier per fix, at-or-below boundaries, route-progress-gated passed-retirement); sim path keeps old window checks.
+- [Reroute + callout cadence](reroute-callouts.md) — Android GPS needs 1s timeInterval; reroute must use refs (stale closure), pass stops, and carry fired keys by fingerprint.
+- [Render-lagged ref mirrors](render-lagged-refs.md) — refs assigned at render lag behind interval/GPS ticks; sync the ref inside the tick before firing side effects that read it.
+- [Multi-stop routing](multi-stop-routing.md) — Google alternatives are incompatible with waypoints; every route refetch must pass stops, suppress alternatives when stops exist, and be generation-guarded.
+- [iOS map camera altitude](ios-camera-altitude.md) — animateCamera zoom is ignored on iOS Apple Maps; always pass altitude too. Nav speak() returns boolean; only mark callout fired-flags when true.
+- [Cat Ladies fixed-name identity](catladies-duo.md) — preserve the exact `Cat Ladies` name; generic single-person naming must not replace a two-person duo.
+- [Mapbox swap reverted](mapbox-swap.md) — native map is back on react-native-maps (Google); user rejected Mapbox tiles. Don't re-add @rnmapbox without asking.
+- [Locked-phone background nav](bg-nav.md) — background location task + audio flag keep nav alive when locked; fixes gated to AppState background; gen-guarded start/stop.
+- [Deterministic nav voice](nav-voice.md) — trip-start greeting + GPS action callout are deterministic speak() paths; never route required nav speech through the AI quip endpoint.
+- [Character nav jabs](character-nav-jabs.md) — nav callouts (far/near/action) use CHARACTER_NAV_JABS per character; Karen keeps rage-level STEP_JABS; structural tests assert stepJab(rageLevelRef.current) still present (ternary else branch).
+- [Convo latency pipeline](convo-latency.md) — end-of-speech metering (1.5s silence), sentence-pipelined TTS (stop-on-failure), one-trip chat+audio via speak:true; never revert to fixed 5s recording.
+- [Hand-over async gaps](hand-over-async-gaps.md) — 7 async windows in voice pipeline where tap hand-over silently fails; all gaps + brittle test window sizes documented.
+- [Barge-in](barge-in.md) — recognizer runs during playback (voiceChat AEC + text echo filter); player.stop() hard-stops; transcript feeds convoLoop as next turn; start recognizer AFTER player's mode set.
+- [Content calibration](content-calibration.md) — profanity/sex level blocks must DEMAND content ("unprompted", opt-in) + final-reminder at prompt end; permissive "allowed" wording drifts clean. Catladies clamped family-safe.
+- [Nav speech cancellation](nav-speech-cancellation.md) — stopDrive must bump navSpeakGenRef + sync driveModeRef + stop player; new delayed speech paths must check the generation token.
+- [Friends + pokes](friends-pokes.md) — wire keeps "enemies" naming; recipient's companion speaks pokes; delivery needs atomic claimed:true; kid-safe never relays notes.
+- [Voice-nav tag handoff](voice-nav-handoff.md) — AI sets destination via leading [NAVIGATE:] tag (server-stripped); handoff must stay turn-scoped, vetoed by barge-in or tap-to-hush.
+- [Legacy voice labels retired](legacy-voice-labels.md) — coral/shimmer/sage/alloy are wire-compat-only; server ignores them (one default voice unauth); never show them in UI.
+- [Google-parity nav layer](google-parity-nav.md) — autocomplete needs FieldMask header; lat/lon 0 = unresolved suggestion sentinel; snap never blocks raw GPS; every Google proxy endpoint is rate limited.
+- [Nav bulletproofing](nav-bulletproofing.md) — null accuracy = poor fix; coasting vetoes stale snaps; Leaflet marker creation must not dep on coordinate; trip-resume + fetch-retry rules.
+- [Mood chip removed](mood-chip-removed.md) — animated daily-mood emoji chip deleted with the gate screen; mood-chip visual tasks are obsolete unless it's rebuilt.
+- [Faster-route baseline](faster-route-baseline.md) — mid-trip refresh must measure the ACTIVE route inside refreshed alternatives; the single-route fetch returns the new fastest, not the current route.
+- [Reply-length finalizer](reply-length-finalizer.md) — reply-length pref must be re-applied LAST on every prompt path (bad-day/rant/Karen base); privacy copy must stay operationally true.
+- [ORM boundary parity](orm-boundary-parity.md) — in-memory stores can mask strict-vs-inclusive DB comparisons; test exact boundaries against the persistence adapter.
+- [Mic-warning invalidation](mic-warning-invalidation.md) — successful hearing or muted warnings must invalidate pending permission checks and old toast timers.
+- [Store screenshot capture timing](store-screenshot-capture.md) — Expo web captures can freeze the first render; use deterministic no-animation states and verify exported images visually.
+- [RevenueCat package selection](revenuecat-package-selection.md) — default also has a legacy annual package; select `$rc_monthly` explicitly and never assume package order.
+- [Object pointer deletion races](object-pointer-deletion-races.md) — serialize DB pointer changes with existence checks and deletions, or a valid path can become broken after commit.
+- [ImageMagick contact sheets](imagemagick-contact-sheets.md) — use append-based, font-free grids for image reviews; montage has no default font here.
+- [Crash report durability](crash-report-durability.md) — fatal-path reports must settle durable queue storage before any network send begins.
+- [Large archive downloads](large-archive-downloads.md) — Replit preview can drop one huge archive request; use an opaque transfer name and resumable range chunks.

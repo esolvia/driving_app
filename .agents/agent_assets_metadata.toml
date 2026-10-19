@@ -1,0 +1,233 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "U2dTTwl7dYWoG1GC0YfHf"
+uri = "file://artifacts/road-rage-mobile/assets/images/karen.png"
+type = "image"
+title = "Karen — Road Rage Navigator"
+description = "Angry Karen character portrait with transparent background, ready for sign-up screen and TALK button."
+
+[[outputs]]
+id = "OGZyHrP46f6WAvqL2G1X8"
+uri = "file://artifacts/road-rage-mobile/assets/images/karen_2.png"
+type = "image"
+title = "Karen — Red Shirt"
+description = "Karen in deep crimson red matching the app's primary color, transparent background."
+
+[[outputs]]
+id = "s1HJjW5UHWIXHNjp7zXev"
+uri = "file://voice_samples/elevenlabs_rachel.mp3"
+type = "audio"
+title = "ElevenLabs — Rachel (calm female)"
+description = "Karen-style quip: \"Oh perfect, you missed the turn. Again.\""
+
+[[outputs]]
+id = "HTvTcgnpfsr0gCg1WSyvC"
+uri = "file://voice_samples/elevenlabs_bella.mp3"
+type = "audio"
+title = "ElevenLabs — Bella (warm female)"
+description = "Same quip, warmer and more expressive."
+
+[[outputs]]
+id = "AJDB9uAHTv3OKNwGa7dSU"
+uri = "file://voice_samples/elevenlabs_josh.mp3"
+type = "audio"
+title = "ElevenLabs — Josh (male)"
+description = "Same quip, male voice."
+
+[[outputs]]
+id = "Ymwtty4GnemyZL8QQuhpC"
+uri = "file://artifacts/dashcam-clip-video/public/audio/bg_music.mp3"
+type = "audio"
+title = "background music"
+description = "Generated music: Funk / nu-disco instrumental background music scoring a playful family road-trip comedy app promo. Punchy bass, clavinet, bright rhythm guitar, handclaps, 112 BPM, upbeat and mischie…"
+
+[[outputs]]
+id = "h-Y5S7N7USb56hM2ydici"
+uri = "file://artifacts/karen-quip-video/public/audio/karen_quip.mp3"
+type = "audio"
+title = "karen roast quip"
+description = "Text-to-speech audio: In 500 feet, turn left. And before you ask — yes, I saw you miss the last three. At this point I'm not giving directions, I'm narrating a documentary. \"Here we see the male driv…"
+
+[[outputs]]
+id = "ayMUEnnag6WlXCZDIuIzH"
+uri = "file://artifacts/karen-quip-video/public/audio/bg_music.mp3"
+type = "audio"
+title = "subtle comedic bed"
+description = "Generated music: Very subtle, low-key comedic background bed: light plucky pizzicato strings and soft percussion, sitcom-style understated groove, quiet and unobtrusive so a voiceover sits on top, pl…"
+
+[[outputs]]
+id = "WSSKt3foZIn4BJ0DX3e48"
+uri = "file://artifacts/karen-quip-video/public/audio/nav_quip.mp3"
+type = "audio"
+title = "navigator roast quip"
+description = "Text-to-speech audio: Dave. I thought we talked about this. You eat at McDonald's five times a week — three thousand calories a meal — and then you complain to ME that you're gaining weight. Take a c…"
+
+[[outputs]]
+id = "BZndAWXsENgP3nqOlcJXX"
+uri = "file://artifacts/karen-quip-video/public/audio/dave_line.mp3"
+type = "audio"
+title = "Dave's laughing reply"
+description = "Text-to-speech audio: Hahaha! Ha... fine, fine. Take me to a salad bar."
+
+[[outputs]]
+id = "UA5rJj1kkfnufAaQQzGc6"
+uri = "file://artifacts/karen-quip-video/public/audio/dave_line_2.mp3"
+type = "audio"
+title = "dave salad bar line v2"
+description = "Text-to-speech audio: Hahahaha! Okay... okay, you are totally right. Take me to a salad bar."
+
+[[outputs]]
+id = "Uo4SfZK5VsqpFRDfA0Lkm"
+uri = "file://artifacts/karen-quip-video/public/audio/nav_quip_2.mp3"
+type = "audio"
+title = "nav roast quip v2"
+description = "Text-to-speech audio: What the hell, Dave? We talk about this every day! You go to McDonald's FIVE times a week. You inhale thirty-five hundred calories at a time, followed by a chocolate shake strai…"
+
+[[outputs]]
+id = "ERnM_yK4d4vQqf1gbPdaO"
+uri = "file://artifacts/karen-quip-video/public/audio/dave_line_only.mp3"
+type = "audio"
+title = "dave salad line only"
+description = "Text-to-speech audio: Okay, okay — you're totally right. Take me to a salad bar."
+
+[[outputs]]
+id = "CFP2tz1dQPb7PiFFq8KY2"
+uri = "file://artifacts/karen-quip-video/public/audio/dave_laugh.mp3"
+type = "audio"
+title = "dave laugh"
+description = "Text-to-speech audio: Hahahahaha! Ha ha ha... hooo..."
+
+[[outputs]]
+id = "vrzhWKSsfGc1VF1atWUYs"
+uri = "file://attached_assets/generated_images/icon_idea_arrow_bubble.png"
+type = "image"
+title = "Idea 1 — Arrow in a speech bubble"
+description = "Navigation + conversation in one mark: the app that talks you there."
+
+[[outputs]]
+id = "dimNyo11-gZI1zLbI9x_U"
+uri = "file://attached_assets/generated_images/icon_idea_road_horizon.png"
+type = "image"
+title = "Idea 2 — Road to the horizon"
+description = "A winding road that becomes the arrow — classic navigator feel."
+
+[[outputs]]
+id = "pK4TT-TTHe39-EM0MUydK"
+uri = "file://attached_assets/generated_images/icon_idea_wheel_voice.png"
+type = "image"
+title = "Idea 3 — Steering wheel that speaks"
+description = "Steering wheel with a glowing voice wave — your talking co-pilot."
+
+[[outputs]]
+id = "HaccGwJtC2Knk5BF8ZkMo"
+uri = "file://attached_assets/generated_images/icon_idea_talking_pin.png"
+type = "image"
+title = "Idea 4 — Talking map pin"
+description = "A friendly map pin mid-sentence — playful and instantly readable."
+
+[[outputs]]
+id = "wYVGL_ueQ_r5FWeg_SsdW"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-00"
+type = "unspecified"
+title = "Shotgun Navigator backup part 1 of 15"
+description = "100 MB archive segment 1 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "einWYiHEp2kagU9k4FItz"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-01"
+type = "unspecified"
+title = "Shotgun Navigator backup part 2 of 15"
+description = "100 MB archive segment 2 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "2br0XAVVG-XOD3QGH3s8H"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-02"
+type = "unspecified"
+title = "Shotgun Navigator backup part 3 of 15"
+description = "100 MB archive segment 3 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "6AcXs0yhX8mSjyz03Nznm"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-03"
+type = "unspecified"
+title = "Shotgun Navigator backup part 4 of 15"
+description = "100 MB archive segment 4 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "PL5JJCvuuw4lWLB2cotbN"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-04"
+type = "unspecified"
+title = "Shotgun Navigator backup part 5 of 15"
+description = "100 MB archive segment 5 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "kUO5MresxvaCjLGxrBU5s"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-05"
+type = "unspecified"
+title = "Shotgun Navigator backup part 6 of 15"
+description = "100 MB archive segment 6 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "jo0cHKGLvmdsdRjf0ln_6"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-06"
+type = "unspecified"
+title = "Shotgun Navigator backup part 7 of 15"
+description = "100 MB archive segment 7 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "ssAPlIg8m4knwo9DlDvlS"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-07"
+type = "unspecified"
+title = "Shotgun Navigator backup part 8 of 15"
+description = "100 MB archive segment 8 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "1oOYg1RH-VSX1mRKFhoCp"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-08"
+type = "unspecified"
+title = "Shotgun Navigator backup part 9 of 15"
+description = "100 MB archive segment 9 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "_mGlFUlmucXx7uoSGahtv"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-09"
+type = "unspecified"
+title = "Shotgun Navigator backup part 10 of 15"
+description = "100 MB archive segment 10 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "5dlORrijJoDeUZo5Y5KcF"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-10"
+type = "unspecified"
+title = "Shotgun Navigator backup part 11 of 15"
+description = "100 MB archive segment 11 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "gDNTpdf8AqrRZtDldwDCz"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-11"
+type = "unspecified"
+title = "Shotgun Navigator backup part 12 of 15"
+description = "100 MB archive segment 12 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "8HZloDmNXQFFBAFUKlKGJ"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-12"
+type = "unspecified"
+title = "Shotgun Navigator backup part 13 of 15"
+description = "100 MB archive segment 13 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "6n2rk3nRQrOTU2L1870xQ"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-13"
+type = "unspecified"
+title = "Shotgun Navigator backup part 14 of 15"
+description = "100 MB archive segment 14 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."
+
+[[outputs]]
+id = "hyo-lcIRi0grEk-1gbRfK"
+uri = "file://backups/shotgun-navigator-full-backup-2026-08-21.parts/part-14"
+type = "unspecified"
+title = "Shotgun Navigator backup part 15 of 15"
+description = "100 MB archive segment 15 of 15. Download all 15 parts, then concatenate them in numeric order to reconstruct the verified .tar.gz backup."

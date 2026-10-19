@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/backup-download-page/"
+title = "Full System Backup Download"
+description = "A private utility page for downloading the complete Shotgun Navigator workspace backup with one explicit browser download button."
+version = "1.0.0"
+id = "artifacts/backup-download-page"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/backup-download-page/" ]
+localPort = 19859
+
+[services.development]
+run = "pnpm --filter @workspace/backup-download-page run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/backup-download-page", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/backup-download-page/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19859"
+BASE_PATH = "/backup-download-page/"
