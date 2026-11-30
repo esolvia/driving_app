@@ -3,7 +3,7 @@
  * the app only starts/stops sessions, requests speech, and shows the video
  * via the server's /avatar/viewer page.
  */
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 export interface AvatarSession {
   sessionId: string;

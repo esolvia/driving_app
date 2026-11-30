@@ -4,7 +4,7 @@
  */
 
 function base(): string {
-  return `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+  return `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`;
 }
 
 function headers(token: string): Record<string, string> {

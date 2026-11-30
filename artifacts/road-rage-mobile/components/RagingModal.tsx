@@ -36,7 +36,7 @@ interface Props {
   onClose: () => void;
 }
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 const MAX_RECORD_MS = 15_000;
 
 const STAGE_TITLE: Record<Stage, string> = {

@@ -6,7 +6,7 @@
 import type { RageLevel } from './rageConstants';
 import { getRoutePrefs } from './routePrefs';
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 /** Default per-request timeout for interactive nav fetches (#bulletproofing). */
 export const NAV_FETCH_TIMEOUT_MS = 10_000;

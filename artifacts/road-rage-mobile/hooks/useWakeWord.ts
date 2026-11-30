@@ -56,7 +56,7 @@ const METER_POLL_MS = 150;
  */
 const SPEECH_END_SILENCE_MS = 900;
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 /** Transcribe a base64 audio clip via the rage transcribe endpoint. */
 export async function transcribeClip(audio: string): Promise<string> {

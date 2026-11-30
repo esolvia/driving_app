@@ -15,7 +15,7 @@ import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 const CRASH_QUEUE_KEY = 'shotgun.crash-reports.v2';
 const CRASH_JOURNAL_FILE = 'shotgun-crash-reports-v2.json';
 const MAX_QUEUED_REPORTS = 10;

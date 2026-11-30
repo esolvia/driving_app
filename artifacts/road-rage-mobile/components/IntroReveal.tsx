@@ -3,7 +3,7 @@
  * splash-to-map cinematic reveal.
  *
  * Renders on top of the map with the same background color as the OS splash
- * (#0a0a0a) so launch reads as one continuous branded moment. The overlay
+ * (#030307 on iOS) so launch reads as one continuous branded moment. The overlay
  * stays FULLY OPAQUE until the camera dive actually begins (`beginFade` flips
  * true — driven by map.tsx once location resolved and the high-altitude start
  * camera is set), then fades out in sync with the dive. A tap skips at any
@@ -108,7 +108,7 @@ export default function IntroReveal({
 
 const styles = StyleSheet.create({
   overlay: {
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#030307',
     zIndex: 9999,
     elevation: 20,
   },

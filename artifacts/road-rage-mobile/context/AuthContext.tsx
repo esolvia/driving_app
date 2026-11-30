@@ -95,7 +95,7 @@ async function tryRegisterPushToken(authToken: string) {
     }
     if (!granted) return;
     const tokenData = await Notifications.getExpoPushTokenAsync({ projectId: EXPO_PROJECT_ID });
-    const apiBase = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+    const apiBase = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`;
     await fetch(`${apiBase}/api/users/push-token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
@@ -132,7 +132,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           } else {
             // Token not expired — try to refresh user data from server
             try {
-              const apiBase = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+              const apiBase = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`;
               const resp = await fetch(`${apiBase}/api/users/me`, {
                 headers: { Authorization: `Bearer ${storedToken}` },
               });

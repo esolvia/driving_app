@@ -9,7 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { RageLevel } from './rageConstants';
 import { processChatAudioEvents } from './chatAudioEvents';
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 /** Storage key must match AuthContext.tsx STORAGE_KEY. */
 const AUTH_STORAGE_KEY = 'rr_auth_token';

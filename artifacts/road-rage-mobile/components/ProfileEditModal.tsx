@@ -31,7 +31,7 @@ import { useRage } from '@/contexts/RageContext';
 import { shouldSyncDriverNameAfterProfileSave } from '@/lib/driverNamePreference';
 import { isValidEmailAddress, normalizeEmailAddress } from '@workspace/profile-validation';
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`;
 
 interface Props {
   visible: boolean;
