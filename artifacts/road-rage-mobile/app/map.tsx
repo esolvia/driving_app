@@ -6801,7 +6801,7 @@ export default function MapScreen() {
     setShowDeleteConfirm(false);
     try {
       const token = await getToken();
-      const apiBase = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+      const apiBase = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`;
       const resp = await fetch(`${apiBase}/api/users/me`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },

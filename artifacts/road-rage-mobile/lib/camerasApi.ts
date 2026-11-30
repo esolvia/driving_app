@@ -5,7 +5,7 @@
  * Unauthenticated; mirrors lib/hazardsApi.ts conventions.
  */
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 export type AlprCamera = {
   id: number;

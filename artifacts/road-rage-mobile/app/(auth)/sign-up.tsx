@@ -25,7 +25,7 @@ const VERIFY_OTP_FALLBACK = "That code doesn't match. Check the 6-digit code and
 
 const SIGN_IN_FALLBACK = "We couldn't sign you in. Try again.";
 const karen = require('@/assets/images/karen_nobg.png');
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`;
 
 export default function SignUpScreen() {
   const { signIn, getToken } = useRageAuth();

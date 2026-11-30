@@ -53,3 +53,6 @@ Thumbs.db
 
 # Generated private GitHub export payloads and transfer state
 /generated-artifacts/
+
+# Local Docker backend secrets
+/docker/.env

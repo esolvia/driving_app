@@ -5,7 +5,7 @@ export function resolveCompanionPortraitUrl(value: unknown): string | null {
   if (typeof value !== 'string' || value.trim() === '') return null;
   const path = value.trim();
   if (!path.startsWith('/api/storage/objects/companion-portraits/')) return null;
-  return `https://${process.env.EXPO_PUBLIC_DOMAIN}${path}`;
+  return `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}${path}`;
 }
 
 /**

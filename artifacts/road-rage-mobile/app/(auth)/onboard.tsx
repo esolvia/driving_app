@@ -16,7 +16,7 @@ import { useRageAuth } from '@/context/AuthContext';
 import { useRage } from '@/contexts/RageContext';
 import CompanionSlider from '@/components/CompanionSlider';
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`;
 
 export default function OnboardScreen() {
   const { signIn } = useRageAuth();

@@ -2,7 +2,7 @@
  * Client-side hazards API — speed cameras & community hazard reports.
  */
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 export type HazardKind = 'camera' | 'accident' | 'police' | 'hazard' | 'closure' | 'jerk';
 

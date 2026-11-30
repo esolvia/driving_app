@@ -15,6 +15,11 @@
     },
     "ios": {
       "supportsTablet": false,
+      "splash": {
+        "image": "./assets/images/splash.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#030307"
+      },
       "bundleIdentifier": "com.roadrage.navigator",
       "deploymentTarget": "15.1",
       "infoPlist": {

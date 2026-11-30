@@ -26,7 +26,7 @@ import {
   type CompanionTurn,
 } from './memoryQueue';
 
-const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+const API_BASE = `${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
 /** Must match AuthContext.tsx STORAGE_KEY. */
 const AUTH_STORAGE_KEY = 'rr_auth_token';

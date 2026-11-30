@@ -30,7 +30,7 @@ installCrashReporter();
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
-setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+setBaseUrl(`${process.env.EXPO_PUBLIC_API_SCHEME || 'https'}://${process.env.EXPO_PUBLIC_DOMAIN}`);
 
 // Don't show push alerts when the app is already foregrounded — in-app delivery handles it.
 Notifications.setNotificationHandler({

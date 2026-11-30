@@ -1,0 +1,35 @@
+name: shotgun
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shotgun
+      POSTGRES_PASSWORD: shotgun
+      POSTGRES_DB: shotgun
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Structure only: the recovery dump's data holds real people's details.
+      - ./recovery/database/development-schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./recovery/database/development-constraints.sql:/docker-entrypoint-initdb.d/2-constraints.sql:ro
+      - ./docker/local-fixes.sql:/docker-entrypoint-initdb.d/3-local-fixes.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shotgun"]
+      interval: 3s
+      retries: 30
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    image: shotgun-api
+    env_file: docker/.env
+    environment:
+      DATABASE_URL: postgres://shotgun:shotgun@db:5432/shotgun
+      PORT: "8080"
+      NODE_ENV: development # enables the 000000 OTP bypass
+    ports: ["8080:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+volumes:
+  pgdata:
